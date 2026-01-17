@@ -109,15 +109,36 @@ class FaceRecognitionSystem:
         logger.info("Step 1: Loading InsightFace model...")
         self.model_loader = InsightFaceLoader()
         
+        # Check GPU availability first
+        from src.face_model.insightface_loader import check_gpu_availability
+        gpu_available, gpu_message = check_gpu_availability()
+        
         # Determine GPU/CPU mode
         if settings.USE_GPU:
-            ctx_id = settings.GPU_ID  # GPU mode: 0 = GPU 0, 1 = GPU 1, etc.
-            logger.info(f"GPU acceleration enabled: Using GPU {ctx_id}")
+            if gpu_available:
+                ctx_id = settings.GPU_ID  # GPU mode: 0 = GPU 0, 1 = GPU 1, etc.
+                logger.info(f"GPU acceleration enabled: Using GPU {ctx_id}")
+                logger.info(f"GPU status: {gpu_message}")
+            else:
+                logger.warning("=" * 70)
+                logger.warning("GPU ENABLED IN SETTINGS BUT NOT AVAILABLE")
+                logger.warning("=" * 70)
+                logger.warning(gpu_message)
+                logger.warning("")
+                logger.warning("The system will attempt to use GPU but will fall back to CPU if it fails.")
+                logger.warning("To properly enable GPU:")
+                logger.warning("  1. Uninstall CPU version: pip uninstall onnxruntime")
+                logger.warning("  2. Install GPU version: pip install onnxruntime-gpu")
+                logger.warning("  3. Install CUDA Toolkit from NVIDIA website")
+                logger.warning("  4. Verify installation:")
+                logger.warning('     python -c "import onnxruntime as ort; print(ort.get_available_providers())"')
+                logger.warning("=" * 70)
+                ctx_id = settings.GPU_ID  # Still try GPU, but will auto-fallback
         else:
             ctx_id = -1  # CPU mode
-            logger.info("CPU mode: GPU acceleration disabled")
+            logger.info("CPU mode: GPU acceleration disabled in settings")
         
-        if not self.model_loader.initialize(ctx_id=ctx_id, det_size=settings.MODEL_DET_SIZE):
+        if not self.model_loader.initialize(ctx_id=ctx_id, det_size=settings.MODEL_DET_SIZE, auto_fallback=True):
             logger.error("Failed to initialize InsightFace model")
             return False
         

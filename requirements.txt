@@ -8,7 +8,8 @@
 #   3. Then run: pip install insightface
 # insightface>=0.7.3
 Cython>=3.0.0  # Required for building insightface
-onnxruntime>=1.15.0
+# onnxruntime>=1.15.0  # Included with insightface; omitted for Python 3.14 compatibility
+numpy>=1.24.0  # Pre-built wheels (not from source)
 
 # Image processing and computer vision
 opencv-python>=4.8.0

@@ -50,7 +50,7 @@ INSIGHTFACE_MODEL_NAME: str = "buffalo_l"  # ArcFace model variant
 MODEL_DET_SIZE: tuple = (640, 640)  # Detection input size
 
 # GPU settings
-USE_GPU: bool = False  # Enable GPU acceleration (requires onnxruntime-gpu and CUDA)
+USE_GPU: bool = True  # Enable GPU acceleration (requires onnxruntime-gpu and CUDA)
 GPU_ID: int = 0  # GPU device ID (0 = GPU 0, 1 = GPU 1, etc.) - only used if USE_GPU=True
 
 # Processing settings
